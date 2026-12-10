@@ -362,6 +362,27 @@ c include initial state masses
  888     continue
 c restore the common block for the masses to the original MG masses
          call put_on_MG_mshell()
+c Reject nonphysical shower-mass kinematics and use the existing MG-mass
+c fallback. The original hard-event momenta and weights are retained.
+         if (mfail.eq.0) then
+            do i=1,nexternal
+               if (Hevents) then
+                  if (.not.(p(0,i).gt.0d0)) then
+                     write(*,*) 'E<=0 after shower masses (H-event),',
+     &                    ' MG-mass fallback',i,p(0,i),pp(0,i),wgt,
+     &                    i_fks,j_fks
+                     mfail=1
+                  endif
+               elseif(i.ne.max(i_fks,j_fks)) then
+                  if (.not.(p1_cnt(0,i,0).gt.0d0)) then
+                     write(*,*) 'E<=0 after shower masses (S-event),',
+     &                    ' MG-mass fallback',i,p1_cnt(0,i,0),wgt,
+     &                    i_fks,j_fks
+                     mfail=1
+                  endif
+               endif
+            enddo
+         endif
          if (mfail.eq.0) then 
 c all went fine and we can copy the new momenta onto the old ones.
             do i=1,nexternal
